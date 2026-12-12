@@ -1,4 +1,0 @@
-ALTER SESSION SET CONTAINER = CDB$ROOT;
-ARCHIVE LOG LIST;
-SELECT name, log_mode FROM v$database;
-
