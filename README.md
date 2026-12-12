@@ -86,7 +86,17 @@ Executed in `KEN_ADMIN_VW` (`B_20252SEN057_KEN_VW_DB`) with zero errors:
 
 ---
 
-## 7. Verification Screenshots
+## 7. Phase VI Verification Summary (Views, Triggers, Scheduler & Audit Log)
+
+Executed in `KEN_ADMIN_VW` (`B_20252SEN057_KEN_VW_DB`):
+
+- **Reporting Views:** `VW_HOUSEHOLD_BILLS` (`2` rows for `2026-12`: `HH-0001` at `$14.42` `PAID` and `HH-0002` at `$3.26` `UNPAID`) and `VW_ACTIVE_ALERTS` (`4` open alerts for `HH-0001` on `MTR-VW-1001` under `SPIKE_DAILY_KWH`, `HIGH` severity, `28.9` kWh) execute cleanly.
+- **Triggers & Audit Log (`LOGGED_AT`):** Both `TRG_BILL_AUDIT_AIU` (`INSERT OR UPDATE` on `BILL`) and `TRG_DAILY_READING_AI` (`INSERT` on `DAILY_READING`) are `ENABLED`, recording changes with `TIMESTAMP(6)` values in `AUDIT_LOG.LOGGED_AT` and tested via live `BILL` update (`sp_bill_audit_test` savepoint rollback).
+- **Scheduler Jobs (`DBMS_SCHEDULER`):** `VW_DAILY_ANOMALY_SCAN_JOB` (`FREQ=DAILY;BYHOUR=1;BYMINUTE=0;BYSECOND=0`) and `VW_MONTHLY_BILLING_JOB` (`FREQ=MONTHLY;BYMONTHDAY=1;BYHOUR=2;BYMINUTE=0;BYSECOND=0`) are `ENABLED = TRUE` and `STATE = SCHEDULED`. Manual execution of `VW_DAILY_ANOMALY_SCAN_JOB` completed with `STATUS = SUCCEEDED`, `ERROR# = 0`, `RUN_COUNT = 1`, and recorded `AUDIT_ID = 47` (`OPERATION_TYPE = JOB`, `TABLE_NAME = DAILY_READING`, `RECORD_PK = 2026-12-11`).
+
+---
+
+## 8. Verification Screenshots
 
 - **01 — 3NF Schema Creation:** ![3NF Schema Creation](screenshots/01_create_3nf_schema.png)
 - **02 — Seed & Daily Readings:** ![Seed and Load Data](screenshots/02_seed_and_load_data.png)
@@ -95,10 +105,13 @@ Executed in `KEN_ADMIN_VW` (`B_20252SEN057_KEN_VW_DB`) with zero errors:
 - **Phase V — PDB & Trigger Status:** ![PDB and Trigger Status](screenshots/01_pdb_and_trigger_status.png)
 - **Phase V — Valid PL/SQL Objects:** ![Phase V Valid Objects](screenshots/02_phase5_valid_objects.png)
 - **Phase V — Test Execution Output:** ![Phase V Test Execution](screenshots/03_phase5_test_execution.png)
+- **Phase VI — Views & Triggers:** ![Phase VI Views and Triggers](screenshots/01_phase6_views_and_triggers.png)
+- **Phase VI — Scheduler & Audit Log:** ![Phase VI Scheduler and Audit](screenshots/02_phase6_scheduler_and_audit.png)
+- **Phase VI — Bill Audit Trigger:** ![Phase VI Bill Audit Trigger](screenshots/03_phase6_bill_audit_trigger.png)
 
 ---
 
-## 8. Phase 0 & Phase I – Business Process Modeling
+## 9. Phase 0 & Phase I – Business Process Modeling
 
 - **Research Log:** `docs/research/research_log.md`
 - **Business Process Description:** Models the Automated Household Electricity Billing and Abnormal-Consumption Investigation process for VoltWatch—covering daily smart-meter reading ingestion and validation, baseline and tariff retrieval, abnormal-consumption alert generation and bill holds, field inspector review via Oracle APEX, billing/dispute handling, payment recording, and archival/cleanup, along with `[CREATE]`, `[RETRIEVE]`, `[UPDATE]`, and `[ARCHIVE/DELETE]` data interactions.
